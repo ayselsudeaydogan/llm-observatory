@@ -23,7 +23,22 @@ Seeded and offline measurements are illustrative, not provider benchmarks or bil
 
 ## Screenshots
 
-Reviewed in Safari at desktop and 390 px phone width. Browser screenshots rendered during review, but this environment could not save them into the repository, so image files are not included.
+Captured from the running app in Safari.
+
+<table>
+  <tr>
+    <td width="50%"><a href="docs/screenshots/overview.png"><img src="docs/screenshots/overview.png" alt="Overview dashboard with latency and cost charts" width="100%"></a><br><sub>Overview</sub></td>
+    <td width="50%"><a href="docs/screenshots/playground-results.png"><img src="docs/screenshots/playground-results.png" alt="Playground with a saved evaluation result" width="100%"></a><br><sub>Playground</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><a href="docs/screenshots/comparison.png"><img src="docs/screenshots/comparison.png" alt="Side-by-side run comparison" width="100%"></a><br><sub>Comparison</sub></td>
+    <td width="50%"><a href="docs/screenshots/history.png"><img src="docs/screenshots/history.png" alt="Run history table" width="100%"></a><br><sub>History</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><a href="docs/screenshots/cost-rates.png"><img src="docs/screenshots/cost-rates.png" alt="Editable cost rate assumptions" width="100%"></a><br><sub>Cost rates</sub></td>
+    <td></td>
+  </tr>
+</table>
 
 ## Architecture
 
