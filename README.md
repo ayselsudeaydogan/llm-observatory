@@ -2,6 +2,8 @@
 
 A local-first workspace for evaluating prompt runs and inspecting latency, token usage, estimated cost, and text checks. The default provider is a deterministic offline simulator. Nothing calls a paid model API.
 
+Maintained by [Aysel Sude Aydoğan](https://github.com/ayselsudeaydogan).
+
 Seeded and offline measurements are illustrative, not provider benchmarks or billing data.
 
 ## What it does
@@ -12,6 +14,16 @@ Seeded and offline measurements are illustrative, not provider benchmarks or bil
 - Searches and filters run history, opens saved run details, and compares two to four stored responses.
 - Exports history to CSV or JSON. CSV text is escaped against formula injection.
 - Lets you edit local input/output rates for future cost estimates. Seeded records retain their original estimate.
+
+## Stack
+
+- **Web:** React, TypeScript, Vite, Tailwind CSS, Recharts.
+- **API and storage:** FastAPI, Pydantic, SQLAlchemy, SQLite.
+- **Checks:** Pytest and Vitest. IBM Plex Sans and Mono are self-hosted under their included Open Font Licenses.
+
+## Screenshots
+
+Reviewed in Safari at desktop and 390 px phone width. Browser screenshots rendered during review, but this environment could not save them into the repository, so image files are not included.
 
 ## Architecture
 

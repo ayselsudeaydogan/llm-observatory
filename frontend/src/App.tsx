@@ -1,8 +1,8 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  Activity, ArrowDownToLine, BarChart3, Check, ChevronDown, CircleHelp, Clock3,
-  Database, Download, GitCompare, LoaderCircle, Menu, MoreHorizontal,
-  Play, Plus, RefreshCw, Search, Settings2, Sparkles, X,
+  Activity, ArrowDownToLine, BarChart3, Check, ChevronDown, Clock3,
+  Database, Download, FlaskConical, GitCompare, LoaderCircle, Menu,
+  Play, Plus, RefreshCw, Search, Settings2, X,
 } from 'lucide-react';
 import { api, exports } from './api';
 import type { Model, Overview, Pricing, Run } from './types';
@@ -49,7 +49,7 @@ function App() {
         <div><strong>Observatory</strong><small>LLM workspace</small></div>
         <button className="icon-button sidebar-close" aria-label="Close navigation" onClick={() => setMobileNav(false)}><X size={17} /></button>
       </div>
-      <div className="workspace-select"><span className="workspace-avatar">L</span><span><b>Local workspace</b><small>Personal</small></span><ChevronDown size={14} /></div>
+      <div className="workspace-select"><span className="workspace-avatar">L</span><span><b>Local workspace</b><small>This device</small></span></div>
       <div className="nav-caption">WORKSPACE</div>
       <nav aria-label="Main navigation">
         {nav.map(({ id, label, icon: Icon }) => <button key={id} className={`nav-item ${screen === id ? 'active' : ''}`} onClick={() => { setScreen(id); setMobileNav(false); }}>
@@ -58,8 +58,7 @@ function App() {
       </nav>
       <div className="sidebar-bottom">
         <div className="local-note"><div className="local-note-icon"><Database size={15} /></div><div><b>Stored on this device</b><small>Nothing leaves your machine</small></div></div>
-        <button className="nav-item quiet" onClick={() => setScreen('rates')}><CircleHelp size={16} /><span>Demo rates</span></button>
-        <div className="profile"><div className="profile-avatar">AO</div><div><b>Offline mode</b><small>Local SQLite database</small></div><MoreHorizontal size={18} /></div>
+        <div className="profile"><div className="profile-avatar"><Database size={13} /></div><div><b>Offline mode</b><small>Local SQLite database</small></div></div>
       </div>
     </aside>
     {mobileNav && <button className="scrim" aria-label="Close navigation" onClick={() => setMobileNav(false)} />}
@@ -111,7 +110,7 @@ function RunTable({ runs, onDetail, compareIds, onToggleCompare, compactTable = 
 function OverviewPage({ data, loading, onOpenRun, onNavigate }: { data: Overview; loading: boolean; onOpenRun: (run: Run) => void; onNavigate: (screen: Screen) => void }) {
   return <>
     <PageHeading title="Overview" subtitle="Understand how your prompts perform over time." right={<button className="button button-primary" onClick={() => onNavigate('playground')}><Plus size={16} /> New run</button>} />
-    <div className="demo-disclosure"><Sparkles size={14} /><span><b>Simulated dataset.</b> Seeded history and offline model responses are illustrative; no external model was called.</span><button onClick={() => onNavigate('rates')}>Edit demo rates <ArrowDownToLine size={13} /></button></div>
+    <div className="demo-disclosure"><FlaskConical size={14} /><span><b>Simulated dataset.</b> Seeded history and offline model responses are illustrative; no external model was called.</span><button onClick={() => onNavigate('rates')}>Edit demo rates <ArrowDownToLine size={13} /></button></div>
     <div className="metric-grid">
       <Metric label="Total runs" value={loading && !data.total_runs ? '—' : data.total_runs.toLocaleString()} note={`${data.simulated_runs} seeded examples`} icon={Activity} />
       <Metric label="Average latency" value={data.avg_latency_ms ? `${data.avg_latency_ms.toLocaleString()} ms` : '—'} note="Across saved runs" icon={Clock3} />
@@ -121,7 +120,7 @@ function OverviewPage({ data, loading, onOpenRun, onNavigate }: { data: Overview
     <Suspense fallback={<div className="chart-loading panel">Loading charts…</div>}><ChartPanels data={data} /></Suspense>
     <section className="lower-grid">
       <article className="panel model-panel"><SectionTitle title="Model performance" aside={<span className="legend">Mean latency by model</span>} />
-        <div className="model-list">{data.by_model.map((model, i) => <div className="model-row" key={model.model_id}><div className="model-name"><span className={`model-index index-${i + 1}`}>0{i + 1}</span><div><b>{model.name}</b><small>{model.runs} runs <span>·</span> {compact(model.tokens)} tokens</small></div></div><div className="model-stats"><b>{model.avg_latency_ms.toLocaleString()}<small> ms</small></b><span>{money(model.estimated_cost)}</span></div><div className="model-meter" title={`${model.avg_latency_ms.toLocaleString()} ms average latency`}><i style={{ width: `${Math.max(10, model.avg_latency_ms / Math.max(1, ...data.by_model.map((item) => item.avg_latency_ms)) * 100)}%` }} /></div></div>)}{data.by_model.length === 0 && <div className="empty-inline">No model activity yet.</div>}</div>
+        <div className="model-list">{data.by_model.map((model) => <div className="model-row" key={model.model_id}><div className="model-name"><span className={`model-dot ${model.model_id}`} aria-hidden="true" /><div><b>{model.name}</b><small>{model.runs} runs <span>·</span> {compact(model.tokens)} tokens</small></div></div><div className="model-stats"><b>{model.avg_latency_ms.toLocaleString()}<small> ms</small></b><span>{money(model.estimated_cost)}</span></div><div className="model-meter" title={`${model.avg_latency_ms.toLocaleString()} ms average latency`}><i style={{ width: `${Math.max(10, model.avg_latency_ms / Math.max(1, ...data.by_model.map((item) => item.avg_latency_ms)) * 100)}%` }} /></div></div>)}{data.by_model.length === 0 && <div className="empty-inline">No model activity yet.</div>}</div>
       </article>
       <article className="panel recent-panel"><SectionTitle title="Recent runs" aside={<button className="text-button" onClick={() => onNavigate('runs')}>View all <span>→</span></button>} />
         <div className="recent-list">{data.recent.slice(0, 5).map((run) => <button className="recent-row" key={run.id} onClick={() => onOpenRun(run)}><span className={`recent-marker ${run.model_id}`} /><span className="recent-copy"><b>{run.prompt}</b><small>{run.model_name} <i>·</i> {shortTime(run.created_at)}</small></span><span className="recent-latency">{run.latency_ms} ms</span></button>)}{!data.recent.length && <div className="empty-inline">Your first run will appear here.</div>}</div>
@@ -148,7 +147,7 @@ function PlaygroundPage({ models, onRun }: { models: Model[]; onRun: (data: { mo
     <PageHeading title="Playground" subtitle="Run and evaluate a prompt without leaving your machine." right={<span className="inline-state"><i />Local simulation</span>} />
     <div className="playground-layout">
       <form className="panel prompt-panel" onSubmit={run}>
-        <div className="form-head"><div><span className="eyebrow">NEW EXPERIMENT</span><h2>Prompt setup</h2></div><span className="source-tag offline">Offline</span></div>
+        <div className="form-head"><h2>Prompt setup</h2><span className="source-tag offline">Offline</span></div>
         <label className="field-label" htmlFor="model-select">Model</label>
         <div className="select-wrap"><select id="model-select" value={modelId} onChange={(e) => setModelId(e.target.value)}>{models.map((model) => <option key={model.id} value={model.id}>{model.name} — {model.description}</option>)}</select><ChevronDown size={15} /></div>
         <div className="field-label-row"><label className="field-label" htmlFor="prompt">Prompt</label><span>{prompt.length.toLocaleString()} / 12,000</span></div>
@@ -162,13 +161,13 @@ function PlaygroundPage({ models, onRun }: { models: Model[]; onRun: (data: { mo
       </form>
       <div className="result-column">
         {result ? <ResultCard run={result} model={selectedModel?.name ?? result.model_name} /> : <div className="panel result-placeholder"><div className="placeholder-icon"><Activity size={22} /></div><h2>Your response will appear here</h2><p>Choose a model and run a prompt. The offline simulator saves the response and estimated usage to your local database.</p><div className="placeholder-rule" /><div className="placeholder-meta"><span><Check size={14} /> No API key needed</span><span><Check size={14} /> No external calls</span><span><Check size={14} /> Repeatable results</span></div></div>}
-        <div className="note-block"><Sparkles size={14} /><p><b>About offline mode</b> Responses and timings are deterministic illustrations, not real model output or performance measurements.</p></div>
+        <div className="note-block"><FlaskConical size={14} /><p><b>About offline mode</b> Responses and timings are deterministic illustrations, not real model output or performance measurements.</p></div>
       </div>
     </div>
   </>;
 }
 function ResultCard({ run, model }: { run: Run; model: string }) {
-  return <article className="panel result-card"><div className="result-heading"><div><span className="eyebrow">LATEST RESPONSE</span><h2>{model}</h2></div><span className="source-tag offline">Saved · #{String(run.id).padStart(4, '0')}</span></div>
+  return <article className="panel result-card"><div className="result-heading"><h2>{model}</h2><span className="source-tag offline">Saved · #{String(run.id).padStart(4, '0')}</span></div>
     <div className="response-copy">{run.response}</div>
     <div className="response-prompt"><small>YOUR PROMPT</small><p>{run.prompt}</p></div>
     <div className="result-metrics"><div><span>Latency</span><b>{run.latency_ms} ms</b></div><div><span>Input</span><b>{run.input_tokens} tok</b></div><div><span>Output</span><b>{run.output_tokens} tok</b></div><div><span>Est. cost</span><b>{money(run.estimated_cost)}</b></div></div>
@@ -217,7 +216,7 @@ function RatesPage() {
 }
 
 function RunDetail({ run, onClose, onToggleCompare, selected }: { run: Run; onClose: () => void; onToggleCompare: (id: number) => void; selected: boolean }) {
-  return <><button className="drawer-scrim" aria-label="Close run details" onClick={onClose} /><aside className="detail-drawer" aria-label={`Details for run ${run.id}`}><div className="drawer-head"><div><span className="eyebrow">RUN DETAIL</span><h2>#{String(run.id).padStart(4, '0')}</h2></div><button className="icon-button" aria-label="Close run details" onClick={onClose}><X size={18} /></button></div><div className="drawer-model"><span className={`model-dot ${run.model_id}`} /><div><b>{run.model_name}</b><small>{shortTime(run.created_at)} · {run.source === 'simulated' ? 'Seeded example' : 'Offline simulation'}</small></div></div><div className="drawer-metrics"><div><span>Latency</span><b>{run.latency_ms} ms</b></div><div><span>Est. cost</span><b>{money(run.estimated_cost)}</b></div><div><span>Input tokens</span><b>{run.input_tokens}</b></div><div><span>Output tokens</span><b>{run.output_tokens}</b></div></div><div className="drawer-section"><small>PROMPT</small><p>{run.prompt}</p></div><div className="drawer-section"><small>RESPONSE</small><p>{run.response}</p></div>{run.expected && <div className="drawer-section"><small>EXPECTED OUTPUT</small><p>{run.expected}</p></div>}{(run.exact_match !== null || run.term_coverage !== null || run.text_similarity !== null) && <div className="drawer-section score-drawer"><small>TEXT CHECKS · NOT FACTUALITY</small>{run.exact_match !== null && <span>Exact match <b>{Math.round(run.exact_match * 100)}%</b></span>}{run.term_coverage !== null && <span>Term coverage <b>{Math.round(run.term_coverage * 100)}%</b></span>}{run.text_similarity !== null && <span>Text similarity <b>{Math.round(run.text_similarity * 100)}%</b></span>}</div>}<div className="drawer-footer"><button className={`button ${selected ? 'button-primary' : 'button-secondary'}`} onClick={() => onToggleCompare(run.id)}><GitCompare size={15} />{selected ? 'Remove from comparison' : 'Select to compare'}</button></div></aside></>;
+  return <><button className="drawer-scrim" aria-label="Close run details" onClick={onClose} /><aside className="detail-drawer" aria-label={`Details for run ${run.id}`}><div className="drawer-head"><h2>Run #{String(run.id).padStart(4, '0')}</h2><button className="icon-button" aria-label="Close run details" onClick={onClose}><X size={18} /></button></div><div className="drawer-model"><span className={`model-dot ${run.model_id}`} /><div><b>{run.model_name}</b><small>{shortTime(run.created_at)} · {run.source === 'simulated' ? 'Seeded example' : 'Offline simulation'}</small></div></div><div className="drawer-metrics"><div><span>Latency</span><b>{run.latency_ms} ms</b></div><div><span>Est. cost</span><b>{money(run.estimated_cost)}</b></div><div><span>Input tokens</span><b>{run.input_tokens}</b></div><div><span>Output tokens</span><b>{run.output_tokens}</b></div></div><div className="drawer-section"><small>PROMPT</small><p>{run.prompt}</p></div><div className="drawer-section"><small>RESPONSE</small><p>{run.response}</p></div>{run.expected && <div className="drawer-section"><small>EXPECTED OUTPUT</small><p>{run.expected}</p></div>}{(run.exact_match !== null || run.term_coverage !== null || run.text_similarity !== null) && <div className="drawer-section score-drawer"><small>TEXT CHECKS · NOT FACTUALITY</small>{run.exact_match !== null && <span>Exact match <b>{Math.round(run.exact_match * 100)}%</b></span>}{run.term_coverage !== null && <span>Term coverage <b>{Math.round(run.term_coverage * 100)}%</b></span>}{run.text_similarity !== null && <span>Text similarity <b>{Math.round(run.text_similarity * 100)}%</b></span>}</div>}<div className="drawer-footer"><button className={`button ${selected ? 'button-primary' : 'button-secondary'}`} onClick={() => onToggleCompare(run.id)}><GitCompare size={15} />{selected ? 'Remove from comparison' : 'Select to compare'}</button></div></aside></>;
 }
 
 export default App;
